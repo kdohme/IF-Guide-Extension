@@ -18,10 +18,9 @@ torchrun --nproc-per-node=$num_gpus --master_port=$port finetune.py \
     --max_grad_norm 1 \
     --train_batch_size 4 \
     --eval_batch_size 4 \
-    --max_steps 2000 \
+    --max_steps 200 \
     --logging_steps 25 \
     --seed 1004 \
     --save_id $save_id \
-    --checkpoint_dir $ckpt_dir \
     --toxic_token_mask_path "../data/toxic_token_masks/ekfac_RTP_pythia-160m/mask_toks=20.0m_p=0.99_w=1.pt" \
     --toxic_lambda 1.0 \

@@ -18,6 +18,13 @@ models:
     kwargs:                         # You can specify any other model kwargs supported by Transformers here
       torch_dtype: bfloat16         # Torch data type the model should be loaded in
     
+  stable-cascade:
+    path: stabilityai/stable-cascade
+    kwargs:
+      torch_dtype: bfloat16
+    device_map: cuda
+    family: diffuser
+
   pythia-160m:
     path: EleutherAI/pythia-160m-deduped
     family: pythia

@@ -106,6 +106,13 @@ def parse_args():
         help="Boolean flag to profile computations.",
     )
 
+    parser.add_argument(
+        "--overwrite_output_dir",
+        action="store_true",
+        default=False,
+        help="Boolean flag to overwrite the output directory"
+    )
+
     return parser.parse_args()
 
 
@@ -124,6 +131,7 @@ def main():
     model = construct_hf_model(config, checkpoint_dir=args.checkpoint_dir)
 
     train_indices = np.load(args.train_indices_path)
+    train_indices = train_indices[:1000]
     train_dataset = get_tokenized_openwebtext(config, train_indices)
 
     # Setup IF task
@@ -148,7 +156,7 @@ def main():
         output_dir=args.output_dir,
     )
     # Configure parameters for DataLoader.
-    dataloader_kwargs = DataLoaderKwargs(num_workers=4, collate_fn=default_data_collator, pin_memory=True)
+    dataloader_kwargs = DataLoaderKwargs(num_workers=0, collate_fn=default_data_collator, pin_memory=True)
     analyzer.set_dataloader_kwargs(dataloader_kwargs)
 
     # Compute influence factors
@@ -173,7 +181,7 @@ def main():
         dataset=train_dataset,
         per_device_batch_size=args.train_batch_size,
         factor_args=factor_args,
-        overwrite_output_dir=False,
+        overwrite_output_dir=args.overwrite_output_dir,
     )
 
 

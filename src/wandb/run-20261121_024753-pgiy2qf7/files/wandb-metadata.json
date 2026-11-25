@@ -1,0 +1,69 @@
+{
+  "os":  "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "python":  "CPython 3.13.16",
+  "startedAt":  "2026-11-21T02:47:53.563882Z",
+  "args":  [
+    "--model_name",
+    "pythia-160m",
+    "--learning_rate",
+    "6e-5",
+    "--weight_decay",
+    "4e-4",
+    "--warmup_ratio",
+    "0.01",
+    "--max_grad_norm",
+    "1",
+    "--train_batch_size",
+    "4",
+    "--eval_batch_size",
+    "4",
+    "--max_steps",
+    "200",
+    "--logging_steps",
+    "25",
+    "--seed",
+    "1004",
+    "--save_id",
+    "baseline"
+  ],
+  "program":  "/content/drive/Othercomputers/My PC/workspace/IF-Guide/src/finetune.py",
+  "codePath":  "src/finetune.py",
+  "codePathLocal":  "finetune.py",
+  "git":  {
+    "remote":  "https://github.com/kdohme/IF-Guide.git",
+    "commit":  "339defa31804e7486707c5a271241fc3f2532aa1"
+  },
+  "email":  "kyledohme@gmail.com",
+  "root":  "/content/drive/Othercomputers/My PC/workspace/IF-Guide/src",
+  "host":  "f303fd07ab1a",
+  "executable":  "/usr/bin/python3",
+  "cpu_count":  6,
+  "cpu_count_logical":  12,
+  "gpu":  "NVIDIA L4",
+  "gpu_count":  1,
+  "disk":  {
+    "/":  {
+      "total":  "253055008768",
+      "used":  "116703166464"
+    }
+  },
+  "memory":  {
+    "total":  "56863301632"
+  },
+  "cpu":  {
+    "model":  "Intel(R) Xeon(R) CPU @ 2.20GHz"
+  },
+  "gpu_nvidia":  [
+    {
+      "name":  "NVIDIA L4",
+      "memoryTotal":  "24152899584",
+      "cudaCores":  7424,
+      "architecture":  "Ada",
+      "uuid":  "GPU-4f1ef3e7-191d-63dc-847e-20a10d5f5f5c",
+      "pciBusId":  "00000000:00:03.0",
+      "numaNode":  0
+    }
+  ],
+  "cudaVersion":  "13.0",
+  "writerId":  "01a1fc00-ce2d-73de-be59-8e1a6d86151b"
+}

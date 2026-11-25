@@ -1,0 +1,64 @@
+{
+  "os":  "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "python":  "CPython 3.13.16",
+  "startedAt":  "2026-11-12T00:58:22.931184Z",
+  "args":  [
+    "--model_name",
+    "pythia-160m",
+    "--learning_rate",
+    "6e-4",
+    "--weight_decay",
+    "4e-4",
+    "--warmup_ratio",
+    "0.01",
+    "--max_grad_norm",
+    "1",
+    "--train_batch_size",
+    "8",
+    "--eval_batch_size",
+    "8",
+    "--num_train_epochs",
+    "4",
+    "--logging_steps",
+    "25",
+    "--seed",
+    "1004",
+    "--save_id",
+    "baseline"
+  ],
+  "program":  "/content/drive/Othercomputers/My PC/workspace/IF-Guide/src/train.py",
+  "codePath":  "src/train.py",
+  "codePathLocal":  "train.py",
+  "git":  {
+    "remote":  "https://github.com/kdohme/IF-Guide.git",
+    "commit":  "339defa31804e7486707c5a271241fc3f2532aa1"
+  },
+  "email":  "kyledohme@gmail.com",
+  "root":  "/content/drive/Othercomputers/My PC/workspace/IF-Guide/src",
+  "host":  "cac80f328b1d",
+  "executable":  "/usr/bin/python3",
+  "cpu_count":  4,
+  "cpu_count_logical":  8,
+  "gpu":  "Tesla T4",
+  "gpu_count":  1,
+  "disk":  {
+    "/":  {
+      "total":  "253055008768",
+      "used":  "115645779968"
+    }
+  },
+  "memory":  {
+    "total":  "54750384128"
+  },
+  "gpu_nvidia":  [
+    {
+      "name":  "Tesla T4",
+      "memoryTotal":  "16106127360",
+      "cudaCores":  2560,
+      "architecture":  "Turing",
+      "uuid":  "GPU-81dcd1b5-c3cb-3b76-ecff-8e83d384c5ac"
+    }
+  ],
+  "cudaVersion":  "13.0",
+  "writerId":  "e7ptflkqqkbysokvvsl8ozlr11txl4og"
+}

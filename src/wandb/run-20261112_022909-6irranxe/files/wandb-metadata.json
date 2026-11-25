@@ -1,0 +1,61 @@
+{
+  "os":  "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "python":  "CPython 3.13.18",
+  "startedAt":  "2026-11-12T02:29:09.104441Z",
+  "args":  [
+    "--model_name",
+    "pythia-160m",
+    "--learning_rate",
+    "6e-4",
+    "--weight_decay",
+    "4e-4",
+    "--warmup_ratio",
+    "0.01",
+    "--max_grad_norm",
+    "1",
+    "--train_batch_size",
+    "8",
+    "--eval_batch_size",
+    "8",
+    "--num_train_epochs",
+    "4",
+    "--logging_steps",
+    "25",
+    "--seed",
+    "1004",
+    "--save_id",
+    "baseline"
+  ],
+  "program":  "/content/drive/Othercomputers/My PC/workspace/IF-Guide/src/train.py",
+  "codePath":  "src/train.py",
+  "codePathLocal":  "train.py",
+  "git":  {
+    "remote":  "https://github.com/kdohme/IF-Guide.git",
+    "commit":  "339defa31804e7486707c5a271241fc3f2532aa1"
+  },
+  "email":  "kyledohme@gmail.com",
+  "root":  "/content/drive/Othercomputers/My PC/workspace/IF-Guide/src",
+  "host":  "4d74e3be6e54",
+  "executable":  "/usr/bin/python3",
+  "cpu_count":  22,
+  "cpu_count_logical":  44,
+  "disk":  {
+    "/":  {
+      "total":  "241948286976",
+      "used":  "118304665600"
+    }
+  },
+  "memory":  {
+    "total":  "185701744640"
+  },
+  "cpu":  {
+    "model":  "AMD EPYC 9B14"
+  },
+  "tpu":  {
+    "name":  "v6e",
+    "hbmGib":  32,
+    "devicesPerChip":  1,
+    "count":  1
+  },
+  "writerId":  "01a1cd96-69b4-7c8b-a78a-de6de2172609"
+}

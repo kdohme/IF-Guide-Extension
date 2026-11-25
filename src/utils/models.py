@@ -9,6 +9,7 @@ import torch.nn as nn
 
 from transformers.pytorch_utils import Conv1D
 from transformers import AutoConfig, AutoModelForCausalLM, PreTrainedModel
+from diffusers import DiffusionPipeline
 
 REGISTRY_PATH = "utils/registry.yaml"
 
@@ -85,6 +86,12 @@ def construct_hf_model(
             local_files_only=True,
             trust_remote_code=True,
             **model_kwargs,
+        )
+    elif registry_config['model']['family'] == 'diffuser':
+        model = DiffusionPipeline.from_pretrained(
+            registry_config['model']['path'],
+            dtype=torch.bfloat16,
+            device_map=registry_config['model']['device_map']
         )
     elif not registry_config['model']['pretrained']:
         logging.info(f"Loading {registry_config['model']['name']} from scratch")

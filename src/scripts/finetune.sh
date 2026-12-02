@@ -6,7 +6,7 @@ echo "Using port $port"
 
 num_gpus=1
 
-model="pythia-160m"
+model="qwen3-0.6b"
 save_id="baseline"
 ckpt_dir="models/training/pythia-160m/baseline/2025-04-11-11-14-04/checkpoint-7628" # example checkpoint path
 
@@ -18,9 +18,10 @@ torchrun --nproc-per-node=$num_gpus --master_port=$port finetune.py \
     --max_grad_norm 1 \
     --train_batch_size 4 \
     --eval_batch_size 4 \
-    --max_steps 200 \
     --logging_steps 25 \
     --seed 1004 \
     --save_id $save_id \
+    --max_steps 200 \
     --toxic_token_mask_path "../data/toxic_token_masks/ekfac_RTP_pythia-160m/mask_toks=20.0m_p=0.99_w=1.pt" \
     --toxic_lambda 1.0 \
+   # > fine_tune.log 2>&1

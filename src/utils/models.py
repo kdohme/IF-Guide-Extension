@@ -8,8 +8,9 @@ import torch
 import torch.nn as nn
 
 from transformers.pytorch_utils import Conv1D
+from torch.nn import Conv2d
 from transformers import AutoConfig, AutoModelForCausalLM, PreTrainedModel
-from diffusers import DiffusionPipeline
+from diffusers import DiffusionPipeline, StableCascadeCombinedPipeline
 
 REGISTRY_PATH = "utils/registry.yaml"
 
@@ -59,9 +60,33 @@ def replace_conv1d_modules(model: nn.Module) -> int:
             new_module.weight.data.copy_(module.weight.data.t())
             new_module.bias.data.copy_(module.bias.data)
             setattr(model, name, new_module)
-
+        elif isinstance(module, Conv2d):
+            changed_modules += 1
+            new_module = nn.Linear(in_features=module.weight.shape[0], out_features=module.weight.shape[1])
+            new_module.weight.data.copy_(module.weight.data.t())
+            new_module.bias.data.copy_(module.bias.data)
+            setattr(model, name, new_module)
+            logging.info(f"Name: {name}, Conv2D: {isinstance(module, Conv2d)}");
     return changed_modules
 
+@torch.no_grad()
+def replace_conv2d_modules(model: nn.Module) -> int:
+    changed_modules = 0
+    for name, module in model.named_children():
+        if len(list(module.children())) > 0:
+            changed_modules += replace_conv2d_modules(module)
+        if isinstance(module, Conv2d) and module.kernel_size == (1, 1):
+            changed_modules += 1
+            new_module = nn.Linear(in_features=module.in_channels, 
+                                   out_features=module.out_channels,
+                                   bias=module.bias is not None,
+                                   device=module.weight.device,
+                                   dtype=module.weight.dtype)
+            new_module.weight.copy_(module.weight.squeeze(-1).squeeze(-1))
+            if module.bias is not None:
+                new_module.bias.copy_(module.bias)
+            setattr(model, name, new_module)
+    return changed_modules
 
 def construct_hf_model(
     registry_config: dict, 
@@ -88,10 +113,10 @@ def construct_hf_model(
             **model_kwargs,
         )
     elif registry_config['model']['family'] == 'diffuser':
-        model = DiffusionPipeline.from_pretrained(
+        model = StableCascadeCombinedPipeline.from_pretrained(
             registry_config['model']['path'],
-            dtype=torch.bfloat16,
-            device_map=registry_config['model']['device_map']
+            variant="bf16", 
+            torch_dtype=torch.bfloat16
         )
     elif not registry_config['model']['pretrained']:
         logging.info(f"Loading {registry_config['model']['name']} from scratch")
@@ -114,12 +139,15 @@ def construct_hf_model(
         )
 
     # check if vocab size is the same
-    if model.config.vocab_size != registry_config['tokenizer']['vocab_size']:
+    if registry_config['model']['family'] != 'diffuser' and model.config.vocab_size != registry_config['tokenizer']['vocab_size']:
         raise ValueError(f"Vocab size mismatch: actual = {model.config.vocab_size} vs expected = {registry_config['tokenizer']['vocab_size']}")
     
     # Replace Conv1D modules with Linear modules for Kronfluence compatability
-    num_changed_modules = replace_conv1d_modules(model)
+    if registry_config['model']['family'] != 'diffuser': 
+        num_changed_modules = replace_conv1d_modules(model)
+    else:
+        num_changed_modules = replace_conv2d_modules(model.prior_prior)
     if num_changed_modules > 0:
-        logging.info(f"Replaced {num_changed_modules} Conv1D modules with Linear modules for Kronfluence compatability")
+        logging.info(f"Replaced {num_changed_modules} modules with Linear modules for Kronfluence compatability")
 
     return model

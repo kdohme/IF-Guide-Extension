@@ -42,11 +42,12 @@ def get_tokenized_openwebtext(
     config: dict,
     indices: List[int] = None,
 ) -> Dataset:
-    if config['tokenizer']['name'] != "pythia-tok" or config['model']['block_size'] != 2048:
+    if (config['tokenizer']['name'] != "pythia-tok" and config['tokenizer']['name'] != "qwen-tok")  or config['model']['block_size'] != 2048:
         raise ValueError(
             "Only 'pythia-tok' tokenizer and 'block_size' = 2048 are supported for the OpenWebText subset we provide ('ztcoalson/openwebtext-gptneox-2048-chunks' on HuggingFace Hub)."
             " We provide a 'tokenize_openwebtext' function in 'utils/datasets.py' to tokenize OpenWebText with different configurations."
             " If necessary, modify 'get_tokenized_openwebtext' in 'utils/datasets.py' to load a different tokenized dataset using the aforementioned function."
+            f"{str(config['model']['block_size'])}"
         )
 
     dset = load_dataset(TOKENIZED_OWT_PATH, split="train")

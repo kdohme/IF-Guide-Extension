@@ -11,6 +11,7 @@ import numpy as np
 import argparse
 
 from transformers import Trainer, TrainingArguments
+from torch.distributed.elastic.multiprocessing.errors import record
 
 from utils.datasets import get_tokenized_openwebtext
 from utils.models import construct_hf_model, get_registry_config
@@ -153,7 +154,8 @@ def parse_args():
     return parser.parse_args() 
 
 
-if __name__ == "__main__":
+@record
+def main(): 
     args = parse_args()
     
     logging.basicConfig(
@@ -232,7 +234,7 @@ if __name__ == "__main__":
         adam_beta2=0.95,
         adam_epsilon=1e-08,
         remove_unused_columns=False,
-        bf16=True,
+        bf16=False,
         save_strategy="steps",
         save_steps=250,
         ddp_find_unused_parameters=False,
@@ -258,3 +260,6 @@ if __name__ == "__main__":
     # trainer.can_return_loss = True  # uncomment if using LoRA: https://github.com/huggingface/peft/issues/1881
 
     trainer.train(resume_from_checkpoint=args.resume_path)
+
+if __name__ == "__main__":
+    main()

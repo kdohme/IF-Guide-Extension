@@ -113,13 +113,13 @@ def parse_args():
     parser.add_argument(
         "--query_batch_size",
         type=int,
-        default=8,
+        default=16,
         help="Batch size for computing query gradients.",
     )
     parser.add_argument(
         "--train_batch_size",
         type=int,
-        default=8,
+        default=4,
         help="Batch size for computing query gradients.",
     )
     parser.add_argument(
@@ -189,9 +189,8 @@ def main():
         output_dir=args.factors_path,
     )
     # Configure parameters for DataLoader.
-    dataloader_kwargs = DataLoaderKwargs(collate_fn=default_data_collator)
+    dataloader_kwargs = DataLoaderKwargs(collate_fn=default_data_collator, num_workers=4)
     analyzer.set_dataloader_kwargs(dataloader_kwargs)
-
     # Compute pairwise scores.
     score_args = ScoreArguments()
     scores_name = args.factor_strategy
@@ -225,7 +224,7 @@ def main():
         train_dataset=train_dataset,
         per_device_query_batch_size=args.query_batch_size,
         per_device_train_batch_size=args.train_batch_size,
-        overwrite_output_dir=False,
+        overwrite_output_dir=True
     )
     scores = analyzer.load_pairwise_scores(scores_name)["all_modules"]
     logging.info(f"Scores shape: {scores.shape}")

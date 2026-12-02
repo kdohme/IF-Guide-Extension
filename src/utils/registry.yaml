@@ -22,8 +22,9 @@ models:
     path: stabilityai/stable-cascade
     kwargs:
       torch_dtype: bfloat16
-    device_map: cuda
+    device_map: balanced
     family: diffuser
+    tokenizer: pythia-tok
 
   pythia-160m:
     path: EleutherAI/pythia-160m-deduped
@@ -64,7 +65,20 @@ models:
     kwargs:
       torch_dtype: bfloat16
 
+  qwen3-0.6b:
+    path: Qwen/Qwen3-0.6B
+    family: qwen3
+    tokenizer: qwen-tok
+    block_size: 2048
+    pretrained: True
+    num_layers: 28
+    kwargs:
+      torch_dtype: bfloat16
+
 tokenizers:
   pythia-tok:
     path: EleutherAI/pythia-70m-deduped   # HuggingFace Hub path
     vocab_size: 50304                     # Vocab size of the tokenizer; used to potentially correct vocab sizes between models and tokenizers
+  qwen-tok:
+    path: Qwen/Qwen3-0.6B
+    vocab_size: 151936

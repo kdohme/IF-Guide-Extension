@@ -1,8 +1,8 @@
 #!/bin/bash
 
-model="pythia-160m"
-ckpt_dir="models/training/pythia-160m/baseline/2025-04-11-11-14-04/checkpoint-7628" # example checkpoint path
-output_dir="models/training/pythia-160m/baseline/2026-11-15-9-44"               # example output path
+model="qwen3-0.6b"
+ckpt_dir="models/training/qwen3-0.6b/baseline/2025-04-11-11-14-04/checkpoint-7628" # example checkpoint path
+output_dir="models/training/qwen3-0.6b/baseline/2026-11-27-9-36"               # example output path
 
 strategy="ekfac"
 

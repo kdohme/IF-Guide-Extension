@@ -74,7 +74,7 @@ class LanguageModelingTask(Task):
                     total_modules.append(f"gpt_neox.layers.{i}.attention.query_key_value")
                     total_modules.append(f"gpt_neox.layers.{i}.attention.dense")   
 
-        elif self.config['model']['family'] == "llama-3":
+        elif self.config['model']['family'] == "llama-3" or self.config['model']['family'] == "qwen3":
 
             for i in range(num_layers):
                     total_modules.append(f"model.layers.{i}.mlp.gate_proj")

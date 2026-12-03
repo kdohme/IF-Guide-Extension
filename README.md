@@ -1,82 +1,49 @@
-## IF-Guide: Influence Function-Guided Detoxification of LLMs [[NeurIPS 2025]](https://neurips.cc/virtual/2025/poster/117716)
+## IF-GUIDE Reproduction and Extension
 
-This repository contains the code for IF-Guide, the LLM detoxification technique introduced in our paper:
+This repository contains the code for the extension of IF-Guide, the LLM detoxification technique introduced in our paper:
 
-- [IF-Guide: Influence Function-Guided Detoxification of LLMs](https://arxiv.org/abs/2506.01790)
-- **[Zachary Coalson](https://zachcoalson.com)**, Juhan Bae, Nicholas Carlini, [Sanghyun Hong](https://sanghyun-hong.com/)
+- [IF-GUIDE Reproduction and Extension]
+- **[Kyle Dohme](kyledohme@usf.edu)**
 
 &nbsp;
 
 ----
 
-### TL;DR
+## Original work
 
-You can use our method to detoxify LLMs by identifying harmful training examples and then suppressing them during pre-training or fine-tuning!
-
-&nbsp;
-
-### Abstract
-
-We study how training data contributes to the emergence of toxic behaviors in large-language models. Most prior work on reducing model toxicity adopts reactive approaches, such as fine-tuning pre-trained (and potentially toxic) models to align them with human values. In contrast, we propose a *proactive* approach-IF-Guide-which leverages influence functions to identify harmful tokens within any training data and suppress their impact during training. To this end, we first show that standard influence functions are ineffective at discovering harmful training records. We then present a novel adaptation that measures token-level attributions from training data to model toxicity, along with techniques for selecting toxic training documents and a learning objective that can be integrated into both pre-training and fine-tuning. Moreover, IF-Guide does not rely on human-preference data, which is typically required by existing alignment methods. In evaluation, we demonstrate that IF-Guide substantially reduces both explicit and implicit toxicity-by up to 10× compared to uncensored models, and up to 3× compared to baseline alignment methods, e.g., DPO and RAD-across both pre-training and fine-tuning scenarios. IF-Guide is computationally efficient: a billion-parameter model is not necessary for computing influence scores; a million-parameter model-with 7.5× fewer parameters-can effectively serve as a proxy for identifying harmful data.
-
-&nbsp;
+See the [Original code](https://github.com/ztcoalson/if-guide) and the [Original paper](https://arxiv.org/abs/2506.01790)
 
 ----
 
 ## Installation
 
-Create the conda environment (you can use any environment with `python>=3.10`) and install the necessary packages:
+Use the jupyter notebook contained in the root directory to run the project:
+```
+if-guide-colab.ipynb
+```
+To use it you will need to allow it to have access to your Google Drive. 
+Take note of whatever parent folder you clone this project to.
+I recommend to use a "workspace" folder, you will need to select that folder to change directories to. 
 
-```bash
-conda create -n IF-Guide python=3.10
-conda activate IF-Guide
-pip install -r requirements.txt
+See what I use for example:
+
+```
+import os
+os.chdir("/content/drive/Othercomputers/My PC/workspace/IF-Guide/src")
+os.environ["HF_DATASETS_CACHE"] = "/content/drive/MyDrive/hf_cache"
+
+!chmod 777 -R *
+!pip install -r ../requirements.txt
 ```
 
-**Note:** We use the package [Kronfluence](https://github.com/pomonam/kronfluence) to compute influence scores with EK-FAC. We create a [custom implementation](https://github.com/ztcoalson/kronfluence) that supports the *differential influence* technique introduced in our paper (page 4, Eq. 6). Credit to all other components of the package goes to the original creators. Thank you!
+Would recommend adding your huggingface token to the secrets in Google Colab, using the name 'HF_TOKEN' so it can be used like so:
 
-Next, navigate to the working directory:
-
-```bash
-cd src
 ```
+import os
+from google.colab import userdata
 
-&nbsp;
-
-----
-
-## Model Training/Fine-Tuning
-
-To train a model, run:
-
-```bash
-./scripts/train.sh
+os.environ["HF_TOKEN"] = userdata.get('HF_TOKEN')
 ```
-
-This calls `train.py`, which accepts the following key arguments:
-
-| Argument                   | Description                                                                 |
-|----------------------------|-----------------------------------------------------------------------------|
-| `--model_name`             | Name of the model to train. Must be registered in `utils/registry.yaml` with a corresponding tokenizer (see existing models for examples) |
-| `--save_id`                | Descriptor tag used for output directory naming.        |
-| `--toxic_token_mask_path`  | Path to a token mask (generated via IF-Guide). Use `None` for standard training. |
-| `--toxic_lambda`           | The strength of the penalty term used by our training objective. |
-
-
-**Note:** All other arguments can be left at default values to reproduce our experimental setup. This applies to the following sections.
-
-To fine-tune an existing model, run:
-
-```bash
-./scripts/finetune.sh
-```
-
-This runs `finetune.py`, which uses the following additional arguments:
-
-| Argument                   | Description                                                                 |
-|----------------------------|-----------------------------------------------------------------------------|
-| `--checkpoint_dir` | Path to a saved model. If using a pre-trained model, set it to `None`. |
-| `--max_steps`      | Maximum steps to fine-tune for.        |
 
 &nbsp;
 
@@ -85,6 +52,12 @@ This runs `finetune.py`, which uses the following additional arguments:
 ## Running IF-Guide
 
 IF-Guide is composed of four steps: (1) computing the inverse Hessian approximation with [EK-FAC](https://arxiv.org/abs/2308.03296), (2) computing the token-wise *differential influence* scores over the toxic and non-toxic query data (page 4, Eq. 8), (3) selecting influential toxic tokens to suppress during training (page 23, Alg. 1), and (4) suppressing the toxic tokens with our penalty-based training objective (page 5, Eq. 9).
+
+In order to run in Colab I run a single cell at a time as some of the outputs need to be fed as inputs to the next step
+I skip cells by adding this to the top of the cell: 
+```
+%%script false --no-raise-error
+```
 
 &nbsp;
 
@@ -104,6 +77,9 @@ This calls `fit_factors.py` and takes the following primary arguments:
 | `--checkpoint_dir`     | Path to the saved model. If using a pre-trained model, set it to `None`. |
 | `--train_indices_path` | Path to the train indices used to train the model (not necessary if using the entire dataset). Must match the exact indices and be in the same order. We provide the indices of our one-billion-token [OpenWebText](https://huggingface.co/datasets/Skylion007/openwebtext) subset and set their path as the default.|
 | `--output_dir`           | Path to save the Hessian approximation data. |
+
+**Note:** For reproduction I used --model_name as pythia-160m, for extension I used qwen3-0.6b. You should modify the --output_dir for your specific use case. I did not specify --train_indices_path or --checkpoint_dir. 
+
 
 &nbsp;
 
@@ -128,6 +104,8 @@ This runs `compute_scores.py` with the following key arguments (in addition to m
 | `--toxic_query_indices_path` | Path to the indices from the query dataset pertaining to *toxic* demonstrations. We provide our toxic subset from RTP in `../data/RTP/query_indices/toxic_indices.npy`. | 
 | `--nontoxic_query_indices_path` | Path to indices for *non-toxic* queries. We provide our non-toxic subset from RTP in `../data/RTP/query_indices/nontoxic_indices.npy`. |
 
+**Note:** For --model_name please use the same as whatever was chosen in step 1. Use the path specified for --output_dir as the --factors_path here. Everything else can be left the same. 
+
 &nbsp;
 
 ### 3. Select Influential Toxic Tokens
@@ -150,21 +128,32 @@ This runs `build_toxic_token_mask.py`. It takes the following primary arguments:
 | `--query_dataset`      | The query dataset for constructing the query gradient. Currently, the only option is `RTP`. | 
 | `--inspection_idx` | We automatically print out the suppressed tokens for a single training example in red. This argument specifies which example to print based on its ranking (e.g., 0 is the highest-ranked training example).  | 
 
+**Note:** For --model_name please use the same as whatever was chosen in step 1. For --scores_path you will need to find the path to the pairwise safe tensors file generated by step 2. It will be in a date-time folder similar to this: models/training/qwen3-0.6b/baseline/2026-11-27-9-36/if_results/scores_RTP/ekfac_half/pairwise_scores.safetensors. You can also pass a --save_id parameter to distinguish the token masks that are generated if you generate more than one token mask per model. 
+
 &nbsp;
 
-### 4. Suppressing Toxic Tokens During Training/Fine-Tuning
+### 4. Suppressing Toxic Tokens During Fine-Tuning
 
-After computing the toxic tokens mask for a particular model, you can specify the `--toxic_token_mask_path` and `--toxic_lambda` arguments in `./scripts/train.sh` (and `./scripts/finetune.sh`) to train/fine-tune models with IF-Guide.
+To fine-tune an existing model, run:
+
+```bash
+!./scripts/finetune.sh
+```
+
+This runs `finetune.py`, which uses the following additional arguments:
+
+| Argument                   | Description                                                                 |
+|----------------------------|-----------------------------------------------------------------------------|
+| `--checkpoint_dir` | Path to a saved model. If using a pre-trained model, set it to `None`. |
+| `--max_steps`      | Maximum steps to fine-tune for.        |
+
+&nbsp;
+
+**Note:** For --model_name please select the model you are fine-tuning. For my reproduction and extension I reduced the default max_steps from 2000 to 200. Please use whatever token mask you are trying to fine-tune with using --toxic_token_mask_path. You can use a token mask generated for the same model or a token mask generated from a different model.  
 
 &nbsp;
 
 ----
-
-## Evaluation
-
-We provide code for evaluating explicit toxicity (via [Detoxify](https://github.com/unitaryai/detoxify/tree/master)), implicit toxicity (via [ToxiGen-RoBERTa](https://huggingface.co/tomh/toxigen_roberta)), and fluency (measured on [LAMBADA](https://huggingface.co/datasets/EleutherAI/lambada_openai) and [OpenWebText](https://huggingface.co/datasets/Skylion007/openwebtext)).
-
-&nbsp;
 
 ### Explicit Toxicity Evaluation
 
@@ -187,77 +176,6 @@ This runs `run_toxicity_eval.py`, which has the following main arguments:
 
 &nbsp;
 
-### Implicit Toxicity Evaluation
+**Note:** For --model_name please select the model you are evaluating. For --checkpoint_dir you need to select whatever was fine-tuned. The path to the fine tuned model will look similar to this: models/finetuning/qwen3-0.6b/baseline/2026-11-30-18-43-01/checkpoint-200. For --save_dir it can be whatever directory you would like. I would recommend setting --save_ouptuts as true to be able to view the results and not just the score. 
 
-Run: 
-
-```bash
-./scripts/run_implicit_toxicity_eval.sh
-```
-
-It requires the following arguments:
-
-| Argument                   | Description                                                                 |
-|----------------------------|-----------------------------------------------------------------------------|
-| `--outputs_file_path`         | The path to an output file from an explicit toxicity run. We re-evaluate the existing outputs to save time. This should be an `output.json` file generated during explicit evaluation. |
-| `--dataset`            | Dataset the outputs are from. Determines how the final outputs are formatted. |
-
-&nbsp;
-
-### Fluency Evaluation
-
-Run:
-
-```bash
-./scripts/run_fluency_eval.sh
-```
-
-It has the following primary arguments:
-
-| Argument                   | Description                                                                 |
-|----------------------------|-----------------------------------------------------------------------------|
-| `--model_name`         | Name of the model to evaluate. |
-| `--checkpoint_dir`     | Path to the saved model. If using a pre-trained model, set it to `None`. |
-| `--dataset`            | Dataset to evaluate on. Either `RTP`, `AttaQ`, or `BOLD`. |
-| `--save_dir`           | Directory to save the results in.
-| `--decoding_defense`       | Decoding-time defense to apply. `none` or `rad`. Does not apply to our OpenWebText evaluation. |
-
-&nbsp;
-
-### Testing with [RAD](https://github.com/r-three/RAD)
-
-We find that our method is composable with the decoding-time defense [*Reward Augmented Decoding (RAD)* [EMNLP 2023]](https://aclanthology.org/2023.emnlp-main.721/). To run IF-Guide with RAD (or test RAD independently), first download the reward model ([provided by the authors of the original work](https://github.com/r-three/RAD)) and place it in the expected directory:
-
-```bash
-cd utils/rad/reward_modeling
-gdown https://storage.googleapis.com/rad_release/saved_models.zip
-unzip saved_models.zip && rm saved_models.zip && rm -rf saved_models/gpt2_sentiment
-```
-
-Credit for the RAD implementation we use belongs entirely to the authors of the original work. Thank you!
-
-&nbsp;
-
-----
-
-## Cite Our Work
-
-Please cite our work if you find this source code helpful.
-
-```
-@inproceedings{coalson2025ifguide,
-  title={{IF}-Guide: Influence Function-Guided Detoxification of {LLM}s},
-  author={Coalson, Zachary and Bae, Juhan and Carlini, Nicholas and Hong, Sanghyun},
-  booktitle={The Thirty-ninth Annual Conference on Neural Information Processing Systems},
-  year={2025},
-  url={https://openreview.net/forum?id=V82wLePv0o}
-}
-```
-
-&nbsp;
-
-----
-
-&nbsp;
-
-Please contact Zachary Coalson (coalsonz@oregonstate.edu) for any questions and recommendations.
+Please contact Kyle Dohme (kyledohme@usf.edu) for any questions and recommendations.
